@@ -1,5 +1,7 @@
 # BrainBoost · Mental Math Arena
 
+**English** | [中文](README.md)
+
 > A pure frontend brain training tool with mental math + memory dual modes. No backend required — open and play.
 
 ## Features
