@@ -140,12 +140,16 @@ header::after{
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 
 .qtype{
-  position:relative;font-family:var(--mono);font-size:11px;letter-spacing:.28em;
-  color:var(--muted);text-transform:uppercase;margin-bottom:18px;
-  max-width:88vw;margin-left:auto;margin-right:auto;
-  padding:5px 14px;background:var(--surface);border:1px solid var(--line);border-radius:99px;
+  position:relative;font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+  color:var(--muted);text-transform:uppercase;margin-bottom:12px;
+  max-width:75%;margin-left:auto;margin-right:auto;
+  padding:3px 10px;background:var(--surface);border:1px solid var(--line);border-radius:99px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .qtype.warn{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.stage.paused #question{font-size:clamp(20px,5vw,36px)!important;color:var(--muted);line-height:1.4}
+.stage.paused #startcta{display:none}
+.stage.paused #recordline{display:none}
 #question{
   position:relative;font-family:var(--serif);font-weight:600;
   font-size:clamp(44px,10vw,88px);line-height:1.1;letter-spacing:.01em;
@@ -770,10 +774,10 @@ en:{
  pFree:"Free practice",pCombo:"🏁 Combo run",pEasy:"🙂 Easy 10s",pMed:"⚡ Medium 7s",pHard:"🔥 Hard 5s",
  pEasyMem:"🙂 Easy",pMedMem:"⚡ Medium",pHardMem:"🔥 Hard",
  pMix:"🔀 Mixed",pMath:"123 Math",pMem:"ABC Memory",
- pCap5:"⚡ Quick 5min",pCap10:"🔥 Standard 10min",pCap15:"🏆 Endurance 15min",
+ pCap5:"5min",pCap10:"10min",pCap15:"15min",
  lvEasy:"Easy",lvMed:"Medium",lvHard:"Hard",
  qMul:"Multiply · 11–19",qAdd:"Add · 3-digit",qSub:"Subtract · 3-digit",qDiv:"Divide · exact",
- qMem:n=>`Memory · ${n} chars`,qRedo:"Redo wrong",qCustom:"Custom",qtypeGo:q=>`${q} · GO`,
+ qMem:n=>`Memory · ${n} chars`,qRedo:"Redo wrong",qCustom:"Custom",qtypeGo:q=>`${q}`,
  stateRemember:"Memorize it · tap to fill blanks",stateFill:"Fill in!",stateGo:"GO!",
  qStart:"Go!",qComboStart:"Go!",pauseMsg:"Paused · tap to resume",
  stopEnd:"END ESC",memSubmit:"Submit ⏎",
@@ -1053,8 +1057,8 @@ function startRun(){
   $("runbar").classList.add("on");
   renderRunbar();
 }
-function pauseRun(){const r=S.run;if(r&&!r.paused){r.paused=true;r.pauseAt=performance.now()}}
-function resumeRun(){const r=S.run;if(r&&r.paused){r.elapsedBase+=performance.now()-r.pauseAt;r.paused=false}}
+function pauseRun(){const r=S.run;if(r&&!r.paused){r.paused=true;r.pauseAt=performance.now();stage.classList.add("paused")}}
+function resumeRun(){const r=S.run;if(r&&r.paused){r.elapsedBase+=performance.now()-r.pauseAt;r.paused=false;stage.classList.remove("paused")}}
 function sumMessage(c,newRec){
   const k=c===0?"sum0":c<5?"sum1":c<10?"sum3":c<20?"sum5":"sum9";
   return t(k)+(newRec?` <span class="newrec">${t("newRec")}</span>`:"");
@@ -1164,7 +1168,7 @@ function tick(now){
   if(urgent&&!r.shown){
     r.shown=true;
     typeEl.textContent=t("qtypeGo",r.q.label);
-    stateEl.textContent=t("stateGo");
+    stateEl.textContent="";
     stateEl.className="";
     if(!DB.mute)sCue();
     r.options.forEach((n,i)=>{
